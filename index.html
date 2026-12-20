@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- ▼▼▼ Paste your web app URL (Deploy ▸ Manage deployments ▸ Web app URL) ▼▼▼ -->
+  <script>window.APP_URL = 'https://script.google.com/a/macros/tamergroup.com/s/AKfycbyLixVNi5ovfbvtpE_AlAH8bAs0Qd3iElO_fCAipApRGrvIhOoAK3dK5p05s0wDMXq3/exec';</script>
+  <!-- ▲▲▲ -->
+  <title>Tamer Move</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00703C">
+  <meta name="apple-mobile-web-app-title" content="Tamer Move">
+  <meta name="application-name" content="Tamer Move">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    html,body{margin:0;height:100%;background:#050806;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+    .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;box-sizing:border-box;
+      background:radial-gradient(700px 400px at 50% 0,rgba(0,119,74,.45),transparent 70%)}
+    img{width:112px;height:112px;border-radius:26px;box-shadow:0 12px 40px rgba(0,112,60,.5)}
+    h1{margin:0;font-size:22px}
+    p{margin:0;color:#9DAAA2;font-size:15px;max-width:320px;line-height:1.5}
+    a{display:inline-block;margin-top:6px;background:#00774A;color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:14px}
+    .tip{font-size:13px;color:#6E7C73;margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img src="icon-192.png" alt="">
+    <h1>Tamer Move</h1>
+    <p id="msg">Opening the app…</p>
+    <a id="go" href="#">Open Tamer Move</a>
+    <div class="tip" id="tip"></div>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var target = window.APP_URL + (params.get('invite') ? '?invite=' + encodeURIComponent(params.get('invite')) : '');
+      var go = document.getElementById('go');
+      go.href = target;
+      var install = params.has('install');
+      var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      if (install && !standalone) {
+        // Shown when HR shares ".../?install" so people can add the icon first
+        var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        document.getElementById('msg').textContent = 'Add Tamer Move to your home screen for one-tap access.';
+        document.getElementById('tip').innerHTML = ios
+          ? 'In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>.'
+          : 'In Chrome, tap <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install and create shortcut</b> → <b>Create shortcut</b>).';
+      } else {
+        location.replace(target);
+      }
+    })();
+  </script>
+</body>
+</html>
