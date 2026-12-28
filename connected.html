@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- ▼▼▼ Tamer Move links (update if a deployment link ever changes) ▼▼▼ -->
+  <script>
+    // Public "callback" deployment (Who has access: Anyone)
+    window.CALLBACK_URL = 'https://script.google.com/macros/s/AKfycbzCz2xb1LA0Y8S4Yc2CIzE6pO49Mb_JiWAKQOQOd64srcGhkY0LWUgOQ7SBteAxPOkJ/exec';
+    // Main app (within tamergroup.com)
+    window.APP_URL = 'https://script.google.com/a/macros/tamergroup.com/s/AKfycbyLixVNi5ovfbvtpE_AlAH8bAs0Qd3iElO_fCAipApRGrvIhOoAK3dK5p05s0wDMXq3/exec';
+  </script>
+  <!-- ▲▲▲ -->
+  <title>Connecting Google Health · Tamer Move</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#050806">
+  <link rel="icon" type="image/png" sizes="96x96" href="icon-96.png">
+  <style>
+    html,body{margin:0;min-height:100%;background:#050806;color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+    body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;box-sizing:border-box;
+      background:radial-gradient(800px 460px at 50% -100px,rgba(0,119,74,.45),transparent 70%),#050806}
+    .card{max-width:420px;width:100%;background:#0F1712;border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:32px 24px;text-align:center}
+    img.logo{width:72px;height:72px;border-radius:18px;margin-bottom:22px}
+    .icon{width:72px;height:72px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:34px}
+    .ok{background:rgba(25,195,125,.15);color:#3DDC97}.bad{background:rgba(255,92,92,.14);color:#FF7A7A}
+    h1{font-size:22px;margin:0 0 10px;font-weight:800}
+    p{color:#A3B1A8;line-height:1.55;margin:0 0 24px;font-size:15px}
+    a.btn{display:block;background:#00774A;color:#fff;text-decoration:none;font-weight:800;padding:15px;border-radius:14px}
+    a.ghost{display:block;color:#A3B1A8;margin-top:14px;font-size:14px}
+    .spin{width:44px;height:44px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:#3DDC97;margin:6px auto 18px;animation:s 0.9s linear infinite}
+    @keyframes s{to{transform:rotate(360deg)}}
+    small{display:block;color:#6F7D74;margin-top:14px;font-size:12.5px}
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <img class="logo" src="icon-192.png" alt="Tamer Move">
+    <div class="spin"></div>
+    <h1>Finishing the connection…</h1>
+    <p>This takes a few seconds.</p>
+  </div>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var card = document.getElementById('card');
+      // Remove the one-time code from the address bar and history straight away
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+      function show(ok, title, msg, appUrl, extra) {
+        card.innerHTML = '<img class="logo" src="icon-192.png" alt="Tamer Move">' +
+          '<div class="icon ' + (ok ? 'ok">✓' : 'bad">!') + '</div>' +
+          '<h1>' + esc(title) + '</h1><p>' + esc(msg) + '</p>' +
+          '<a class="btn" href="' + esc(appUrl || window.APP_URL) + '">Back to Tamer Move</a>' + (extra || '') +
+          '<small>You can close this tab.</small>';
+      }
+
+      var state = q.get('state'), code = q.get('code'), error = q.get('error');
+      if (!state || (!code && !error)) {
+        show(false, 'Nothing to connect', 'Open Tamer Move and tap "Connect Google Health" to start.', window.APP_URL);
+        return;
+      }
+      var p = new URLSearchParams({ state: state, fmt: 'json' });
+      if (code) p.set('code', code);
+      if (error) p.set('error', error);
+      if (q.get('scope')) p.set('scope', q.get('scope'));
+
+      // credentials:'omit' = no Google cookies are sent, so it works however many Google accounts are signed in
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+      fetch(window.CALLBACK_URL + '?' + p.toString(), { credentials: 'omit', redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          clearTimeout(timer);
+          show(!!r.ok, r.ok ? "You're connected!" : "Couldn't connect", r.msg || '', r.appUrl);
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          // Couldn't read the answer: let the main app finish it (it also accepts the code)
+          var finish = window.APP_URL + '?' + new URLSearchParams({ state: state, code: code || '', error: error || '', scope: q.get('scope') || '' }).toString();
+          show(false, 'Almost there', 'We couldn\u2019t confirm the connection from this page. Tap below to finish in Tamer Move.', finish,
+            '<a class="ghost" href="' + esc(window.APP_URL) + '">Open Tamer Move without finishing</a>');
+        });
+    })();
+  </script>
+</body>
+</html>
